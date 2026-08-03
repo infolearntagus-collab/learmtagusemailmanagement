@@ -10,12 +10,27 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AiEmailsRouteImport } from './routes/ai-emails'
+import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as PendingApprovalRouteImport } from './routes/pending-approval'
 import { Route as RecipientsRouteImport } from './routes/recipients'
+import { Route as SentEmailsRouteImport } from './routes/sent-emails'
+import { Route as SettingsRouteImport } from './routes/settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiEmailsRoute = AiEmailsRouteImport.update({
+  id: '/ai-emails',
+  path: '/ai-emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalyticsRoute = AnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CampaignsRoute = CampaignsRouteImport.update({
@@ -23,40 +38,100 @@ const CampaignsRoute = CampaignsRouteImport.update({
   path: '/campaigns',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PendingApprovalRoute = PendingApprovalRouteImport.update({
+  id: '/pending-approval',
+  path: '/pending-approval',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecipientsRoute = RecipientsRouteImport.update({
   id: '/recipients',
   path: '/recipients',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SentEmailsRoute = SentEmailsRouteImport.update({
+  id: '/sent-emails',
+  path: '/sent-emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/ai-emails': typeof AiEmailsRoute
+  '/analytics': typeof AnalyticsRoute
   '/campaigns': typeof CampaignsRoute
+  '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
+  '/sent-emails': typeof SentEmailsRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/ai-emails': typeof AiEmailsRoute
+  '/analytics': typeof AnalyticsRoute
   '/campaigns': typeof CampaignsRoute
+  '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
+  '/sent-emails': typeof SentEmailsRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/ai-emails': typeof AiEmailsRoute
+  '/analytics': typeof AnalyticsRoute
   '/campaigns': typeof CampaignsRoute
+  '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
+  '/sent-emails': typeof SentEmailsRoute
+  '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/campaigns' | '/recipients'
+  fullPaths:
+    | '/'
+    | '/ai-emails'
+    | '/analytics'
+    | '/campaigns'
+    | '/pending-approval'
+    | '/recipients'
+    | '/sent-emails'
+    | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/campaigns' | '/recipients'
-  id: '__root__' | '/' | '/campaigns' | '/recipients'
+  to:
+    | '/'
+    | '/ai-emails'
+    | '/analytics'
+    | '/campaigns'
+    | '/pending-approval'
+    | '/recipients'
+    | '/sent-emails'
+    | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/ai-emails'
+    | '/analytics'
+    | '/campaigns'
+    | '/pending-approval'
+    | '/recipients'
+    | '/sent-emails'
+    | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AiEmailsRoute: typeof AiEmailsRoute
+  AnalyticsRoute: typeof AnalyticsRoute
   CampaignsRoute: typeof CampaignsRoute
+  PendingApprovalRoute: typeof PendingApprovalRoute
   RecipientsRoute: typeof RecipientsRoute
+  SentEmailsRoute: typeof SentEmailsRoute
+  SettingsRoute: typeof SettingsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,11 +143,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-emails': {
+      id: '/ai-emails'
+      path: '/ai-emails'
+      fullPath: '/ai-emails'
+      preLoaderRoute: typeof AiEmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analytics': {
+      id: '/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campaigns': {
       id: '/campaigns'
       path: '/campaigns'
       fullPath: '/campaigns'
       preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pending-approval': {
+      id: '/pending-approval'
+      path: '/pending-approval'
+      fullPath: '/pending-approval'
+      preLoaderRoute: typeof PendingApprovalRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recipients': {
@@ -82,13 +178,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipientsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sent-emails': {
+      id: '/sent-emails'
+      path: '/sent-emails'
+      fullPath: '/sent-emails'
+      preLoaderRoute: typeof SentEmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AiEmailsRoute: AiEmailsRoute,
+  AnalyticsRoute: AnalyticsRoute,
   CampaignsRoute: CampaignsRoute,
+  PendingApprovalRoute: PendingApprovalRoute,
   RecipientsRoute: RecipientsRoute,
+  SentEmailsRoute: SentEmailsRoute,
+  SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
