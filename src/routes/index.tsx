@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Dashboard — AI Email Automation" },
       {
         property: "og:description",
-        content: "Track campaigns, approvals and delivery in one enterprise admin console.",
+        content: "Overview of campaigns, recipients, approvals and email delivery across your AI email automation workspace.",
       },
     ],
   }),

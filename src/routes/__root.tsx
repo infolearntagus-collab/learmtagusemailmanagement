@@ -79,15 +79,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AI Email Automation — Admin Console" },
+      { title: "Dashboard — AI Email Automation" },
       {
         name: "description",
         content:
-          "Admin console to upload recipient lists, generate personalized AI emails, review, approve and send them.",
+          "Overview of campaigns, recipients, approvals and email delivery across your AI email automation workspace.",
       },
       { name: "author", content: "AI Email Automation" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:title", content: "Dashboard — AI Email Automation" },
+      { name: "twitter:title", content: "Dashboard — AI Email Automation" },
+      { property: "og:description", content: "Overview of campaigns, recipients, approvals and email delivery across your AI email automation workspace." },
+      { name: "twitter:description", content: "Overview of campaigns, recipients, approvals and email delivery across your AI email automation workspace." },
     ],
     links: [
       {
@@ -100,7 +104,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
 
