@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AiEmailsRouteImport } from './routes/ai-emails'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as CampaignsRouteImport } from './routes/campaigns'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as PendingApprovalRouteImport } from './routes/pending-approval'
 import { Route as RecipientsRouteImport } from './routes/recipients'
 import { Route as SentEmailsRouteImport } from './routes/sent-emails'
@@ -36,6 +38,16 @@ const AnalyticsRoute = AnalyticsRouteImport.update({
 const CampaignsRoute = CampaignsRouteImport.update({
   id: '/campaigns',
   path: '/campaigns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PendingApprovalRoute = PendingApprovalRouteImport.update({
@@ -64,6 +76,8 @@ export interface FileRoutesByFullPath {
   '/ai-emails': typeof AiEmailsRoute
   '/analytics': typeof AnalyticsRoute
   '/campaigns': typeof CampaignsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
   '/sent-emails': typeof SentEmailsRoute
@@ -74,6 +88,8 @@ export interface FileRoutesByTo {
   '/ai-emails': typeof AiEmailsRoute
   '/analytics': typeof AnalyticsRoute
   '/campaigns': typeof CampaignsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
   '/sent-emails': typeof SentEmailsRoute
@@ -85,6 +101,8 @@ export interface FileRoutesById {
   '/ai-emails': typeof AiEmailsRoute
   '/analytics': typeof AnalyticsRoute
   '/campaigns': typeof CampaignsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/login': typeof LoginRoute
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
   '/sent-emails': typeof SentEmailsRoute
@@ -97,6 +115,8 @@ export interface FileRouteTypes {
     | '/ai-emails'
     | '/analytics'
     | '/campaigns'
+    | '/forgot-password'
+    | '/login'
     | '/pending-approval'
     | '/recipients'
     | '/sent-emails'
@@ -107,6 +127,8 @@ export interface FileRouteTypes {
     | '/ai-emails'
     | '/analytics'
     | '/campaigns'
+    | '/forgot-password'
+    | '/login'
     | '/pending-approval'
     | '/recipients'
     | '/sent-emails'
@@ -117,6 +139,8 @@ export interface FileRouteTypes {
     | '/ai-emails'
     | '/analytics'
     | '/campaigns'
+    | '/forgot-password'
+    | '/login'
     | '/pending-approval'
     | '/recipients'
     | '/sent-emails'
@@ -128,6 +152,8 @@ export interface RootRouteChildren {
   AiEmailsRoute: typeof AiEmailsRoute
   AnalyticsRoute: typeof AnalyticsRoute
   CampaignsRoute: typeof CampaignsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LoginRoute: typeof LoginRoute
   PendingApprovalRoute: typeof PendingApprovalRoute
   RecipientsRoute: typeof RecipientsRoute
   SentEmailsRoute: typeof SentEmailsRoute
@@ -162,6 +188,20 @@ declare module '@tanstack/react-router' {
       path: '/campaigns'
       fullPath: '/campaigns'
       preLoaderRoute: typeof CampaignsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pending-approval': {
@@ -200,6 +240,8 @@ const rootRouteChildren: RootRouteChildren = {
   AiEmailsRoute: AiEmailsRoute,
   AnalyticsRoute: AnalyticsRoute,
   CampaignsRoute: CampaignsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  LoginRoute: LoginRoute,
   PendingApprovalRoute: PendingApprovalRoute,
   RecipientsRoute: RecipientsRoute,
   SentEmailsRoute: SentEmailsRoute,
