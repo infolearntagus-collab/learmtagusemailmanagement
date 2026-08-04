@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthGate } from "@/components/auth/auth-gate";
 import { AuthProvider } from "@/lib/auth";
+import { WorkflowProvider } from "@/lib/workflow-store";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -134,10 +135,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <AuthGate>
+        <WorkflowProvider>
+          <AuthGate>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
-        </AuthGate>
+          </AuthGate>
+        </WorkflowProvider>
       </AuthProvider>
       <Toaster />
     </QueryClientProvider>

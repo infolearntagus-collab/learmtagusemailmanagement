@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search, Upload } from "lucide-react";
+import { Search } from "lucide-react";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Panel } from "@/components/common/panel";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { campaigns } from "@/lib/mock-data";
+import { useState } from "react";
+import { useWorkflow } from "@/lib/workflow-store";
+import { UploadExcelButton } from "@/components/workflow/upload-excel-button";
 
 export const Route = createFileRoute("/campaigns")({
   head: () => ({
@@ -22,6 +24,16 @@ export const Route = createFileRoute("/campaigns")({
 });
 
 function Campaigns() {
+  const { campaigns } = useWorkflow();
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All");
+  const visible = campaigns.filter(
+    (c) =>
+      (filter === "All" || c.status === filter) &&
+      (c.name.toLowerCase().includes(query.trim().toLowerCase()) ||
+        c.id.toLowerCase().includes(query.trim().toLowerCase())),
+  );
+
   return (
     <div>
       <PageHeader
@@ -29,14 +41,8 @@ function Campaigns() {
         description="Every campaign from spreadsheet upload through to delivery."
         actions={
           <>
-            <Button variant="outline" className="rounded-lg">
-              <Upload className="size-4" />
-              Import
-            </Button>
-            <Button className="rounded-lg">
-              <Plus className="size-4" />
-              New Campaign
-            </Button>
+            <UploadExcelButton variant="outline">Import</UploadExcelButton>
+            <UploadExcelButton>New Campaign</UploadExcelButton>
           </>
         }
       />
@@ -45,11 +51,17 @@ function Campaigns() {
         <div className="flex flex-wrap items-center gap-3 border-b border-border p-4">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search campaigns…" className="h-10 max-w-sm rounded-lg pl-9" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search campaigns…" className="h-10 max-w-sm rounded-lg pl-9" />
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
-            {["All", "Draft", "Pending Approval", "Sent"].map((f, i) => (
-              <Button key={f} variant={i === 0 ? "secondary" : "ghost"} size="sm" className="rounded-lg">
+            {["All", "Draft", "Pending Approval", "Approved", "Sent"].map((f) => (
+              <Button
+                key={f}
+                variant={filter === f ? "secondary" : "ghost"}
+                size="sm"
+                className="rounded-lg"
+                onClick={() => setFilter(f)}
+              >
                 {f}
               </Button>
             ))}
@@ -69,7 +81,7 @@ function Campaigns() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {campaigns.map((c) => {
+              {visible.map((c) => {
                 const pct = c.recipients ? Math.round((c.generated / c.recipients) * 100) : 0;
                 return (
                   <TableRow key={c.id}>
@@ -94,6 +106,9 @@ function Campaigns() {
               })}
             </TableBody>
           </Table>
+          {visible.length === 0 ? (
+            <p className="p-10 text-center text-sm text-muted-foreground">No campaigns match your filters.</p>
+          ) : null}
         </div>
       </Panel>
     </div>

@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Send,
   AlertTriangle,
-  Upload,
   Sparkles,
   ArrowRight,
   FileSpreadsheet,
@@ -19,7 +18,9 @@ import { Panel } from "@/components/common/panel";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { activity, campaigns, stats } from "@/lib/mock-data";
+import { useWorkflow } from "@/lib/workflow-store";
+import { UploadExcelButton } from "@/components/workflow/upload-excel-button";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -57,6 +58,8 @@ const activityTone = {
 } as const;
 
 function Dashboard() {
+  const { activity, campaigns, stats, generateEmails } = useWorkflow();
+
   return (
     <div>
       <PageHeader
@@ -64,25 +67,29 @@ function Dashboard() {
         description="Everything happening across your AI email pipeline today."
         actions={
           <>
-            <Button variant="outline" className="rounded-lg">
-              <Upload className="size-4" />
-              Upload Excel
-            </Button>
-            <Button className="rounded-lg">
+            <UploadExcelButton variant="outline" />
+            <Button
+              className="rounded-lg"
+              onClick={() => {
+                const n = generateEmails();
+                if (n) toast.success(`Generated ${n} emails`, { description: "Review them in Pending Approval." });
+                else toast("Upload a recipient list to start a new campaign.");
+              }}
+            >
               <Sparkles className="size-4" />
-              New Campaign
+              Generate Emails
             </Button>
           </>
         }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Total Campaigns" value={stats.totalCampaigns} icon={Megaphone} tone="primary" delta="12%" hint="vs last month" />
-        <StatCard label="Total Recipients" value={stats.totalRecipients.toLocaleString()} icon={Users} tone="info" delta="8.4%" hint="vs last month" />
+        <StatCard label="Total Campaigns" value={stats.totalCampaigns} icon={Megaphone} tone="primary" hint="in workspace" />
+        <StatCard label="Total Recipients" value={stats.totalRecipients.toLocaleString()} icon={Users} tone="info" hint="imported" />
         <StatCard label="Pending Approval" value={stats.pendingApproval} icon={ClipboardCheck} tone="warning" hint="awaiting review" />
-        <StatCard label="Approved" value={stats.approved.toLocaleString()} icon={CheckCircle2} tone="primary" delta="5.1%" hint="approval rate 93%" />
-        <StatCard label="Emails Sent" value={stats.emailsSent.toLocaleString()} icon={Send} tone="success" delta="17%" hint="last 30 days" />
-        <StatCard label="Failed Emails" value={stats.failedEmails} icon={AlertTriangle} tone="destructive" delta="2.3%" deltaDirection="down" hint="0.9% of sends" />
+        <StatCard label="Approved" value={stats.approved.toLocaleString()} icon={CheckCircle2} tone="primary" hint="ready to send" />
+        <StatCard label="Emails Sent" value={stats.emailsSent.toLocaleString()} icon={Send} tone="success" hint="all time" />
+        <StatCard label="Failed Emails" value={stats.failedEmails} icon={AlertTriangle} tone="destructive" hint="rejected or bounced" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">

@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, X } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/app-shell";
 import { EmailCard } from "@/components/emails/email-card";
 import { Button } from "@/components/ui/button";
-import { generatedEmails, stats } from "@/lib/mock-data";
+import { useWorkflow } from "@/lib/workflow-store";
 
 export const Route = createFileRoute("/pending-approval")({
   head: () => ({
@@ -18,20 +19,36 @@ export const Route = createFileRoute("/pending-approval")({
 });
 
 function PendingApproval() {
-  const pending = generatedEmails.filter((e) => e.status === "Pending Approval");
+  const { emails, approveAllPending, rejectAllPending } = useWorkflow();
+  const pending = emails.filter((e) => e.status === "Pending Approval");
 
   return (
     <div>
       <PageHeader
         title="Pending Approval"
-        description={`${stats.pendingApproval} emails are waiting for an admin review.`}
+        description={`${pending.length} emails are waiting for an admin review.`}
         actions={
           <>
-            <Button variant="outline" className="rounded-lg">
+            <Button
+              variant="outline"
+              className="rounded-lg"
+              disabled={!pending.length}
+              onClick={() => {
+                const n = rejectAllPending();
+                if (n) toast(`Rejected ${n} emails`);
+              }}
+            >
               <X className="size-4" />
               Reject All
             </Button>
-            <Button className="rounded-lg">
+            <Button
+              className="rounded-lg"
+              disabled={!pending.length}
+              onClick={() => {
+                const n = approveAllPending();
+                if (n) toast.success(`Approved ${n} emails`, { description: "They moved to the send queue." });
+              }}
+            >
               <Check className="size-4" />
               Approve All
             </Button>
@@ -43,11 +60,17 @@ function PendingApproval() {
         Nothing is delivered until you approve it. Approved emails move to the send queue.
       </div>
 
-      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
-        {pending.map((e) => (
-          <EmailCard key={e.id} email={e} showActions />
-        ))}
-      </div>
+      {pending.length ? (
+        <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2">
+          {pending.map((e) => (
+            <EmailCard key={e.id} email={e} showActions />
+          ))}
+        </div>
+      ) : (
+        <p className="rounded-xl border border-border bg-card p-10 text-center text-sm text-muted-foreground shadow-card">
+          The review queue is empty. Generate emails to add new drafts here.
+        </p>
+      )}
     </div>
   );
 }
