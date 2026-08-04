@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { RefreshCw, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/layout/app-shell";
 import { EmailCard } from "@/components/emails/email-card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { generatedEmails } from "@/lib/mock-data";
+import { useWorkflow } from "@/lib/workflow-store";
 
 export const Route = createFileRoute("/ai-emails")({
   head: () => ({
@@ -21,6 +22,20 @@ export const Route = createFileRoute("/ai-emails")({
 const filters = ["All", "Pending Approval", "Approved", "Sent", "Failed"] as const;
 
 function AiEmails() {
+  const { emails, recipients, generateEmails } = useWorkflow();
+  const readyToGenerate = recipients.filter((r) => r.status === "Imported").length;
+
+  function runGeneration() {
+    const n = generateEmails();
+    if (n) {
+      toast.success(`Generated ${n} emails`, { description: "They are waiting in Pending Approval." });
+    } else {
+      toast("Nothing to generate", {
+        description: "Upload a recipient list first — every imported contact already has a draft.",
+      });
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -28,13 +43,13 @@ function AiEmails() {
         description="Personalized drafts created for each recipient in your uploaded lists."
         actions={
           <>
-            <Button variant="outline" className="rounded-lg">
+            <Button variant="outline" className="rounded-lg" onClick={runGeneration}>
               <RefreshCw className="size-4" />
               Regenerate
             </Button>
-            <Button className="rounded-lg">
+            <Button className="rounded-lg" onClick={runGeneration}>
               <Sparkles className="size-4" />
-              Generate Emails
+              Generate Emails{readyToGenerate ? ` (${readyToGenerate})` : ""}
             </Button>
           </>
         }
@@ -49,7 +64,7 @@ function AiEmails() {
           ))}
         </TabsList>
         {filters.map((f) => {
-          const list = f === "All" ? generatedEmails : generatedEmails.filter((e) => e.status === f);
+          const list = f === "All" ? emails : emails.filter((e) => e.status === f);
           return (
             <TabsContent key={f} value={f}>
               {list.length ? (
