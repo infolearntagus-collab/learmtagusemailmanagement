@@ -6,7 +6,8 @@ import { StatCard } from "@/components/dashboard/stat-card";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { generatedEmails, stats } from "@/lib/mock-data";
+import { toast } from "sonner";
+import { useWorkflow } from "@/lib/workflow-store";
 import { AlertTriangle, MailCheck, MousePointerClick } from "lucide-react";
 
 export const Route = createFileRoute("/sent-emails")({
@@ -22,7 +23,24 @@ export const Route = createFileRoute("/sent-emails")({
 });
 
 function SentEmails() {
-  const sent = generatedEmails.filter((e) => e.status === "Sent" || e.status === "Failed");
+  const { emails, stats, sendApproved } = useWorkflow();
+  const sent = emails.filter((e) => e.status === "Sent" || e.status === "Failed");
+  const approvedCount = stats.approved;
+
+  function exportLog() {
+    const rows = [
+      ["Subject", "Recipient", "Email", "Campaign", "Status"],
+      ...sent.map((e) => [e.subject, e.recipient, e.email, e.campaign, e.status]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "delivery-log.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Delivery log exported");
+  }
 
   return (
     <div>
@@ -31,22 +49,29 @@ function SentEmails() {
         description="Delivery history and outcomes for approved messages."
         actions={
           <>
-            <Button variant="outline" className="rounded-lg">
+            <Button variant="outline" className="rounded-lg" onClick={exportLog}>
               <Download className="size-4" />
               Export log
             </Button>
-            <Button className="rounded-lg">
+            <Button
+              className="rounded-lg"
+              disabled={!approvedCount}
+              onClick={() => {
+                const n = sendApproved();
+                if (n) toast.success(`Sent ${n} emails`);
+              }}
+            >
               <Send className="size-4" />
-              Send Approved
+              Send Approved{approvedCount ? ` (${approvedCount})` : ""}
             </Button>
           </>
         }
       />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard label="Emails Sent" value={stats.emailsSent.toLocaleString()} icon={MailCheck} tone="success" delta="17%" />
+        <StatCard label="Emails Sent" value={stats.emailsSent.toLocaleString()} icon={MailCheck} tone="success" />
         <StatCard label="Open Rate" value="61%" icon={MousePointerClick} tone="info" delta="4.2%" />
-        <StatCard label="Failed Emails" value={stats.failedEmails} icon={AlertTriangle} tone="destructive" delta="2.3%" deltaDirection="down" />
+        <StatCard label="Failed Emails" value={stats.failedEmails} icon={AlertTriangle} tone="destructive" />
       </div>
 
       <Panel title="Delivery log" description="Most recent sends first" bodyClassName="p-0">
@@ -83,6 +108,11 @@ function SentEmails() {
               ))}
             </TableBody>
           </Table>
+          {sent.length === 0 ? (
+            <p className="p-10 text-center text-sm text-muted-foreground">
+              Nothing has been sent yet. Approve emails, then use Send Approved.
+            </p>
+          ) : null}
         </div>
       </Panel>
     </div>

@@ -1,12 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, FileSpreadsheet, Search, Upload } from "lucide-react";
+import { Download, FileSpreadsheet, Search, Sparkles } from "lucide-react";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Panel } from "@/components/common/panel";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { recipients } from "@/lib/mock-data";
+import { useState } from "react";
+import { toast } from "sonner";
+import { useWorkflow } from "@/lib/workflow-store";
+import { UploadExcelButton } from "@/components/workflow/upload-excel-button";
 
 export const Route = createFileRoute("/recipients")({
   head: () => ({
@@ -21,6 +24,33 @@ export const Route = createFileRoute("/recipients")({
 });
 
 function Recipients() {
+  const { recipients, generateEmails } = useWorkflow();
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const visible = recipients.filter(
+    (r) =>
+      r.name.toLowerCase().includes(q) ||
+      r.email.toLowerCase().includes(q) ||
+      r.company.toLowerCase().includes(q) ||
+      r.campaign.toLowerCase().includes(q),
+  );
+  const pendingGeneration = recipients.filter((r) => r.status === "Imported").length;
+
+  function exportCsv() {
+    const rows = [
+      ["Name", "Email", "Company", "Role", "Campaign", "Status"],
+      ...visible.map((r) => [r.name, r.email, r.company, r.role, r.campaign, r.status]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "recipients.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Recipient list exported");
+  }
+
   return (
     <div>
       <PageHeader
@@ -28,14 +58,11 @@ function Recipients() {
         description="Contacts imported from your spreadsheets, grouped by campaign."
         actions={
           <>
-            <Button variant="outline" className="rounded-lg">
+            <Button variant="outline" className="rounded-lg" onClick={exportCsv}>
               <Download className="size-4" />
               Export
             </Button>
-            <Button className="rounded-lg">
-              <Upload className="size-4" />
-              Upload Excel
-            </Button>
+            <UploadExcelButton />
           </>
         }
       />
@@ -48,16 +75,27 @@ function Recipients() {
         <p className="mt-1 text-sm text-muted-foreground">
           Columns required: name, email, company, role. Max 10,000 rows per file.
         </p>
-        <Button variant="outline" className="mt-4 rounded-lg">
-          Browse files
-        </Button>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <UploadExcelButton variant="outline">Browse files</UploadExcelButton>
+          <Button
+            className="rounded-lg"
+            disabled={!pendingGeneration}
+            onClick={() => {
+              const n = generateEmails();
+              if (n) toast.success(`Generated ${n} emails`, { description: "Review them in Pending Approval." });
+            }}
+          >
+            <Sparkles className="size-4" />
+            Generate emails{pendingGeneration ? ` (${pendingGeneration})` : ""}
+          </Button>
+        </div>
       </div>
 
       <Panel bodyClassName="p-0">
         <div className="border-b border-border p-4">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search recipients…" className="h-10 max-w-sm rounded-lg pl-9" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search recipients…" className="h-10 max-w-sm rounded-lg pl-9" />
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -72,7 +110,7 @@ function Recipients() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {recipients.map((r) => (
+              {visible.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="pl-5">
                     <div className="flex min-w-0 items-center gap-3">
