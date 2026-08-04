@@ -4,7 +4,6 @@ import { Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { DEMO_CREDENTIALS, useAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/login")({
@@ -89,7 +88,12 @@ function LoginPage() {
 
         <div className="flex items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Checkbox checked={remember} onCheckedChange={(v) => setRemember(v === true)} />
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="size-4 rounded border-border accent-primary"
+            />
             Remember me
           </label>
           <Link to="/forgot-password" className="text-sm font-medium text-primary hover:underline">
