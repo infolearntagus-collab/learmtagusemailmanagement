@@ -385,6 +385,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       ...state,
       stats,
       uploadRecipients,
+      createCampaign,
+      deleteCampaign,
       generateEmails,
       approveEmail,
       rejectEmail,
@@ -396,6 +398,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
   }, [
     state,
     uploadRecipients,
+    createCampaign,
+    deleteCampaign,
     generateEmails,
     approveEmail,
     rejectEmail,
