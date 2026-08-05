@@ -68,7 +68,7 @@ export function Topbar({ onMenu }: { onMenu: () => void }) {
             <DropdownMenuItem
               onClick={() => {
                 logout();
-                navigate({ to: "/login", replace: true });
+                navigate({ to: "/login", search: { redirect: undefined }, replace: true });
               }}
             >
               <LogOut className="size-4" />
