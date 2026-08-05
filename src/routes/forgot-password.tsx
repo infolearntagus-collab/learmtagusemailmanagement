@@ -56,7 +56,7 @@ function ForgotPasswordPage() {
             </div>
           </div>
           <Button asChild variant="outline" className="h-11 w-full rounded-lg">
-            <Link to="/login">
+            <Link to="/login" search={{ redirect: undefined }}>
               <ArrowLeft className="size-4" />
               Back to login
             </Link>
@@ -93,6 +93,7 @@ function ForgotPasswordPage() {
 
           <Link
             to="/login"
+            search={{ redirect: undefined }}
             className="flex items-center justify-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
