@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useWorkflow } from "@/lib/workflow-store";
 import { UploadExcelButton } from "@/components/workflow/upload-excel-button";
 
-export const Route = createFileRoute("/campaigns")({
+export const Route = createFileRoute("/campaigns/")({
   head: () => ({
     meta: [
       { title: "Campaigns — AI Email Automation" },
