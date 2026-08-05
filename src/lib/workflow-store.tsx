@@ -53,7 +53,7 @@ type WorkflowValue = State & {
     failedEmails: number;
   };
   uploadRecipients: (fileName: string) => { campaign: Campaign; added: number };
-  createCampaign: (input: { name: string; fileName?: string; owner?: string }) => Campaign;
+  createCampaign: (input: { name: string; fileName?: string | undefined; owner?: string | undefined }) => Campaign;
   deleteCampaign: (id: string) => void;
   generateEmails: (campaignId?: string) => number;
   approveEmail: (id: string) => void;
@@ -113,7 +113,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const createCampaign = useCallback(
-    ({ name, fileName, owner = "Admin" }: { name: string; fileName?: string; owner?: string }) => {
+    ({ name, fileName, owner = "Admin" }: { name: string; fileName?: string | undefined; owner?: string | undefined }) => {
       const campaign: Campaign = {
         id: nextId("CMP"),
         name: name.trim() || "Untitled campaign",
