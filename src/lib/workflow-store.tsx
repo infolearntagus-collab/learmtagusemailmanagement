@@ -112,6 +112,65 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     return { campaign, added: newRecipients.length };
   }, []);
 
+  const createCampaign = useCallback(
+    ({ name, fileName, owner = "Admin" }: { name: string; fileName?: string; owner?: string }) => {
+      const campaign: Campaign = {
+        id: nextId("CMP"),
+        name: name.trim() || "Untitled campaign",
+        status: "Draft",
+        recipients: SAMPLE_ROWS.length,
+        generated: 0,
+        approved: 0,
+        sent: 0,
+        createdAt: today(),
+        owner,
+      };
+      const newRecipients: Recipient[] = SAMPLE_ROWS.map((r) => ({
+        id: nextId("RC"),
+        ...r,
+        campaign: campaign.name,
+        status: "Imported",
+      }));
+
+      setState((s) =>
+        log(
+          {
+            ...s,
+            campaigns: [campaign, ...s.campaigns],
+            recipients: [...newRecipients, ...s.recipients],
+          },
+          {
+            actor: owner,
+            action: "created campaign",
+            target: fileName ? `${campaign.name} (${fileName})` : campaign.name,
+            kind: "upload",
+          },
+        ),
+      );
+
+      return campaign;
+    },
+    [],
+  );
+
+  const deleteCampaign = useCallback((id: string) => {
+    setState((s) => {
+      const campaign = s.campaigns.find((c) => c.id === id);
+      if (!campaign) return s;
+      return log(
+        {
+          ...s,
+          campaigns: s.campaigns.filter((c) => c.id !== id),
+          recipients: s.recipients.filter((r) => r.campaign !== campaign.name),
+          emails: s.emails.filter((e) => e.campaign !== campaign.name),
+        },
+        { actor: "Admin", action: "deleted campaign", target: campaign.name, kind: "fail" },
+      );
+    });
+  }, []);
+
+
+
   const generateEmails = useCallback((campaignId?: string) => {
     let count = 0;
     setState((s) => {
