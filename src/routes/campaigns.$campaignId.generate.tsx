@@ -60,9 +60,10 @@ function GenerateAiEmails() {
     );
   }
 
-  const ownRecipients = recipients.filter((r) => r.campaign === campaign.name);
+  const campaignName = campaign.name;
+  const ownRecipients = recipients.filter((r) => r.campaign === campaignName);
   const emailFor = (recipientEmail: string) =>
-    emails.find((e) => e.email === recipientEmail && e.campaign === campaign.name);
+    emails.find((e) => e.email === recipientEmail && e.campaign === campaignName);
 
   async function runOne(recipientId: string) {
     setRuns((s) => ({ ...s, [recipientId]: { status: "loading" } }));
@@ -89,7 +90,7 @@ function GenerateAiEmails() {
       if (await runOne(r.id)) ok += 1;
     }
     setBulk(false);
-    toast.success(`Generated ${ok} emails`, { description: `Campaign "${campaign.name}" is ready for review.` });
+    toast.success(`Generated ${ok} emails`, { description: `Campaign "${campaignName}" is ready for review.` });
   }
 
   function statusOf(recipientId: string, hasEmail: boolean): RunState["status"] {
