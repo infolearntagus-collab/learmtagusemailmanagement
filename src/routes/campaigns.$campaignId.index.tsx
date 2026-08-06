@@ -22,7 +22,7 @@ import { EmailCard } from "@/components/emails/email-card";
 import { useWorkflow } from "@/lib/workflow-store";
 import { campaignMetrics } from "@/lib/campaign-metrics";
 
-export const Route = createFileRoute("/campaigns/$campaignId")({
+export const Route = createFileRoute("/campaigns/$campaignId/")({
   head: () => ({
     meta: [
       { title: "Campaign Details — AI Email Automation" },
