@@ -18,6 +18,7 @@ import { Route as PendingApprovalRouteImport } from './routes/pending-approval'
 import { Route as RecipientsRouteImport } from './routes/recipients'
 import { Route as SentEmailsRouteImport } from './routes/sent-emails'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as UploadRouteImport } from './routes/upload'
 import { Route as CampaignsIndexRouteImport } from './routes/campaigns.index'
 import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns.$campaignId'
 
@@ -66,6 +67,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UploadRoute = UploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
   id: '/campaigns/',
   path: '/campaigns/',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/recipients': typeof RecipientsRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
+  '/upload': typeof UploadRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/campaigns/': typeof CampaignsIndexRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/recipients': typeof RecipientsRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
+  '/upload': typeof UploadRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/campaigns': typeof CampaignsIndexRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/recipients': typeof RecipientsRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
+  '/upload': typeof UploadRoute
   '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/campaigns/': typeof CampaignsIndexRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/recipients'
     | '/sent-emails'
     | '/settings'
+    | '/upload'
     | '/campaigns/$campaignId'
     | '/campaigns/'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/recipients'
     | '/sent-emails'
     | '/settings'
+    | '/upload'
     | '/campaigns/$campaignId'
     | '/campaigns'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/recipients'
     | '/sent-emails'
     | '/settings'
+    | '/upload'
     | '/campaigns/$campaignId'
     | '/campaigns/'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   RecipientsRoute: typeof RecipientsRoute
   SentEmailsRoute: typeof SentEmailsRoute
   SettingsRoute: typeof SettingsRoute
+  UploadRoute: typeof UploadRoute
   CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   CampaignsIndexRoute: typeof CampaignsIndexRoute
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/upload': {
+      id: '/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campaigns/': {
       id: '/campaigns/'
       path: '/campaigns'
@@ -265,19 +285,10 @@ const rootRouteChildren: RootRouteChildren = {
   RecipientsRoute: RecipientsRoute,
   SentEmailsRoute: SentEmailsRoute,
   SettingsRoute: SettingsRoute,
+  UploadRoute: UploadRoute,
   CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   CampaignsIndexRoute: CampaignsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
