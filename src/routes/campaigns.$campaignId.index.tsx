@@ -85,6 +85,12 @@ function CampaignDetails() {
         description={`${campaign.id} · created ${campaign.createdAt} · owner ${campaign.owner}`}
         actions={
           <>
+            <Button asChild variant="outline" className="rounded-lg">
+              <Link to="/campaigns/$campaignId/generate" params={{ campaignId: campaign.id }}>
+                <Sparkles className="size-4" />
+                Generate AI Emails
+              </Link>
+            </Button>
             <Button
               variant="outline"
               className="rounded-lg"
