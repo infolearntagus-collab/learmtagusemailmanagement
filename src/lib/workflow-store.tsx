@@ -229,6 +229,46 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     return count;
   }, []);
 
+  const generateEmailForRecipient = useCallback((recipientId: string) => {
+    let created: GeneratedEmail | null = null;
+    setState((s) => {
+      const r = s.recipients.find((x) => x.id === recipientId);
+      if (!r) return s;
+      const email: GeneratedEmail = {
+        id: nextId("EM"),
+        recipient: r.name,
+        email: r.email,
+        company: r.company,
+        campaign: r.campaign,
+        subject: `Scaling outreach at ${r.company} without the manual work`,
+        body: bodyFor(r.name, r.company),
+        tone: "Consultative",
+        status: "Pending Approval",
+        generatedAt: now(),
+      };
+      created = email;
+      return log(
+        {
+          ...s,
+          emails: [email, ...s.emails.filter((e) => !(e.email === r.email && e.campaign === r.campaign))],
+          recipients: s.recipients.map((x) => (x.id === r.id ? { ...x, status: "Generated" } : x)),
+          campaigns: s.campaigns.map((c) =>
+            c.name === r.campaign
+              ? { ...c, status: "Pending Approval", generated: c.generated + 1 }
+              : c,
+          ),
+        },
+        {
+          actor: "AI Engine",
+          action: "generated an email for",
+          target: r.name,
+          kind: "generate",
+        },
+      );
+    });
+    return created;
+  }, []);
+
   const setEmailStatus = (
     s: State,
     ids: string[],
@@ -389,6 +429,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       createCampaign,
       deleteCampaign,
       generateEmails,
+      generateEmailForRecipient,
       approveEmail,
       rejectEmail,
       updateEmail,
@@ -402,6 +443,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     createCampaign,
     deleteCampaign,
     generateEmails,
+    generateEmailForRecipient,
     approveEmail,
     rejectEmail,
     updateEmail,
