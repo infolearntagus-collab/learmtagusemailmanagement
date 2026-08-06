@@ -20,7 +20,8 @@ import { Route as SentEmailsRouteImport } from './routes/sent-emails'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as CampaignsIndexRouteImport } from './routes/campaigns.index'
-import { Route as CampaignsCampaignIdRouteImport } from './routes/campaigns.$campaignId'
+import { Route as CampaignsCampaignIdIndexRouteImport } from './routes/campaigns.$campaignId.index'
+import { Route as CampaignsCampaignIdGenerateRouteImport } from './routes/campaigns.$campaignId.generate'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -77,11 +78,18 @@ const CampaignsIndexRoute = CampaignsIndexRouteImport.update({
   path: '/campaigns/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CampaignsCampaignIdRoute = CampaignsCampaignIdRouteImport.update({
-  id: '/campaigns/$campaignId',
-  path: '/campaigns/$campaignId',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const CampaignsCampaignIdIndexRoute =
+  CampaignsCampaignIdIndexRouteImport.update({
+    id: '/campaigns/$campaignId/',
+    path: '/campaigns/$campaignId/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CampaignsCampaignIdGenerateRoute =
+  CampaignsCampaignIdGenerateRouteImport.update({
+    id: '/campaigns/$campaignId/generate',
+    path: '/campaigns/$campaignId/generate',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -94,8 +102,9 @@ export interface FileRoutesByFullPath {
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
-  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/campaigns/': typeof CampaignsIndexRoute
+  '/campaigns/$campaignId/generate': typeof CampaignsCampaignIdGenerateRoute
+  '/campaigns/$campaignId/': typeof CampaignsCampaignIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -108,8 +117,9 @@ export interface FileRoutesByTo {
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
-  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/campaigns': typeof CampaignsIndexRoute
+  '/campaigns/$campaignId/generate': typeof CampaignsCampaignIdGenerateRoute
+  '/campaigns/$campaignId': typeof CampaignsCampaignIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -123,8 +133,9 @@ export interface FileRoutesById {
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
-  '/campaigns/$campaignId': typeof CampaignsCampaignIdRoute
   '/campaigns/': typeof CampaignsIndexRoute
+  '/campaigns/$campaignId/generate': typeof CampaignsCampaignIdGenerateRoute
+  '/campaigns/$campaignId/': typeof CampaignsCampaignIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -139,8 +150,9 @@ export interface FileRouteTypes {
     | '/sent-emails'
     | '/settings'
     | '/upload'
-    | '/campaigns/$campaignId'
     | '/campaigns/'
+    | '/campaigns/$campaignId/generate'
+    | '/campaigns/$campaignId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -153,8 +165,9 @@ export interface FileRouteTypes {
     | '/sent-emails'
     | '/settings'
     | '/upload'
-    | '/campaigns/$campaignId'
     | '/campaigns'
+    | '/campaigns/$campaignId/generate'
+    | '/campaigns/$campaignId'
   id:
     | '__root__'
     | '/'
@@ -167,8 +180,9 @@ export interface FileRouteTypes {
     | '/sent-emails'
     | '/settings'
     | '/upload'
-    | '/campaigns/$campaignId'
     | '/campaigns/'
+    | '/campaigns/$campaignId/generate'
+    | '/campaigns/$campaignId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -182,8 +196,9 @@ export interface RootRouteChildren {
   SentEmailsRoute: typeof SentEmailsRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
-  CampaignsCampaignIdRoute: typeof CampaignsCampaignIdRoute
   CampaignsIndexRoute: typeof CampaignsIndexRoute
+  CampaignsCampaignIdGenerateRoute: typeof CampaignsCampaignIdGenerateRoute
+  CampaignsCampaignIdIndexRoute: typeof CampaignsCampaignIdIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -265,11 +280,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampaignsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/campaigns/$campaignId': {
-      id: '/campaigns/$campaignId'
+    '/campaigns/$campaignId/': {
+      id: '/campaigns/$campaignId/'
       path: '/campaigns/$campaignId'
-      fullPath: '/campaigns/$campaignId'
-      preLoaderRoute: typeof CampaignsCampaignIdRouteImport
+      fullPath: '/campaigns/$campaignId/'
+      preLoaderRoute: typeof CampaignsCampaignIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campaigns/$campaignId/generate': {
+      id: '/campaigns/$campaignId/generate'
+      path: '/campaigns/$campaignId/generate'
+      fullPath: '/campaigns/$campaignId/generate'
+      preLoaderRoute: typeof CampaignsCampaignIdGenerateRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -286,8 +308,9 @@ const rootRouteChildren: RootRouteChildren = {
   SentEmailsRoute: SentEmailsRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
-  CampaignsCampaignIdRoute: CampaignsCampaignIdRoute,
   CampaignsIndexRoute: CampaignsIndexRoute,
+  CampaignsCampaignIdGenerateRoute: CampaignsCampaignIdGenerateRoute,
+  CampaignsCampaignIdIndexRoute: CampaignsCampaignIdIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
