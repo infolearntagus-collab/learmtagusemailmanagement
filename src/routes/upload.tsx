@@ -36,7 +36,7 @@ export const Route = createFileRoute("/upload")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: UploadPage;
+  component: UploadPage,
 });
 
 const ACCEPTED = [".xlsx", ".csv"];
