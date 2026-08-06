@@ -56,6 +56,7 @@ type WorkflowValue = State & {
   createCampaign: (input: { name: string; fileName?: string | undefined; owner?: string | undefined }) => Campaign;
   deleteCampaign: (id: string) => void;
   generateEmails: (campaignId?: string) => number;
+  generateEmailForRecipient: (recipientId: string) => GeneratedEmail | null;
   approveEmail: (id: string) => void;
   rejectEmail: (id: string) => void;
   updateEmail: (id: string, patch: { subject: string; body: string }) => void;
