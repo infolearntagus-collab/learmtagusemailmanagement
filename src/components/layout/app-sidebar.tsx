@@ -9,6 +9,7 @@ import {
   BarChart3,
   Settings,
   Mail,
+  UploadCloud,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Campaigns", url: "/campaigns", icon: Megaphone },
+  { title: "Upload Excel", url: "/upload", icon: UploadCloud },
   { title: "Recipients", url: "/recipients", icon: Users },
   { title: "AI Generated Emails", url: "/ai-emails", icon: Sparkles },
   { title: "Pending Approval", url: "/pending-approval", icon: ClipboardCheck, badge: "236" },
