@@ -19,7 +19,7 @@ export type Recipient = {
   company: string;
   role: string;
   campaign: string;
-  status: "Imported" | "Generated" | "Approved" | "Sent" | "Failed";
+  status: "Imported" | "Generated" | "Approved" | "Rejected" | "Sent" | "Failed";
 };
 
 export type GeneratedEmail = {
@@ -31,7 +31,7 @@ export type GeneratedEmail = {
   subject: string;
   body: string;
   tone: string;
-  status: "Pending Approval" | "Approved" | "Sent" | "Failed";
+  status: "Pending Approval" | "Approved" | "Rejected" | "Sent" | "Failed";
   generatedAt: string;
 };
 
@@ -107,4 +107,24 @@ export const engagement = [
   { month: "Jun", openRate: 49, replyRate: 12 },
   { month: "Jul", openRate: 58, replyRate: 16 },
   { month: "Aug", openRate: 61, replyRate: 18 },
+];
+
+export type ApprovalEvent = {
+  id: string;
+  emailId: string;
+  recipient: string;
+  email: string;
+  campaign: string;
+  subject: string;
+  action: "Approved" | "Rejected";
+  actor: string;
+  note: string;
+  at: string;
+};
+
+export const approvalHistory: ApprovalEvent[] = [
+  { id: "AH-2011", emailId: "EM-5502", recipient: "Daniel Osei", email: "d.osei@brightpath.com", campaign: "Q3 Enterprise Outreach", subject: "A faster path from spreadsheet to sent for Brightpath", action: "Approved", actor: "Admin", note: "Tone and offer look right", at: "2026-08-02 10:12" },
+  { id: "AH-2010", emailId: "EM-5503", recipient: "Sofia Ricci", email: "sofia@lumenworks.eu", campaign: "Webinar Invites (EMEA)", subject: "Your seat for the EMEA automation webinar", action: "Approved", actor: "Admin", note: "Cleared for the EMEA send window", at: "2026-07-25 16:40" },
+  { id: "AH-2009", emailId: "EM-5507", recipient: "Grace Whitmore", email: "grace.w@havenhealth.org", campaign: "Trial Expiry Nudges", subject: "Your Haven Health trial ends Friday", action: "Rejected", actor: "Admin", note: "Deadline wording was too aggressive", at: "2026-07-06 11:22" },
+  { id: "AH-2008", emailId: "EM-5504", recipient: "Marcus Feld", email: "marcus.feld@quanta.dev", campaign: "Product Launch — Atlas 2.0", subject: "Atlas 2.0 is live — here\u2019s what changed for Quanta", action: "Approved", actor: "Admin", note: "Launch copy approved by marketing", at: "2026-07-28 11:55" },
 ];
