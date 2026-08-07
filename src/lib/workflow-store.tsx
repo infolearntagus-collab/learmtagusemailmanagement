@@ -8,10 +8,12 @@ import {
 } from "react";
 import {
   activity as seedActivity,
+  approvalHistory as seedApprovalHistory,
   campaigns as seedCampaigns,
   generatedEmails as seedEmails,
   recipients as seedRecipients,
   type Activity,
+  type ApprovalEvent,
   type Campaign,
   type GeneratedEmail,
   type Recipient,
@@ -22,6 +24,7 @@ type State = {
   recipients: Recipient[];
   emails: GeneratedEmail[];
   activity: Activity[];
+  approvalHistory: ApprovalEvent[];
 };
 
 let seq = 1;
@@ -59,6 +62,8 @@ type WorkflowValue = State & {
   generateEmailForRecipient: (recipientId: string) => GeneratedEmail | null;
   approveEmail: (id: string) => void;
   rejectEmail: (id: string) => void;
+  approveEmails: (ids: string[]) => number;
+  rejectEmails: (ids: string[]) => number;
   updateEmail: (id: string, patch: { subject: string; body: string }) => void;
   approveAllPending: () => number;
   rejectAllPending: () => number;
@@ -73,11 +78,35 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     recipients: seedRecipients,
     emails: seedEmails,
     activity: seedActivity,
+    approvalHistory: seedApprovalHistory,
   });
 
   const log = (s: State, entry: Omit<Activity, "id" | "time">): State => ({
     ...s,
     activity: [{ id: nextId("A"), time: "just now", ...entry }, ...s.activity].slice(0, 12),
+  });
+
+  const recordHistory = (
+    s: State,
+    emails: GeneratedEmail[],
+    action: ApprovalEvent["action"],
+  ): State => ({
+    ...s,
+    approvalHistory: [
+      ...emails.map((e) => ({
+        id: nextId("AH"),
+        emailId: e.id,
+        recipient: e.recipient,
+        email: e.email,
+        campaign: e.campaign,
+        subject: e.subject,
+        action,
+        actor: "Admin",
+        note: action === "Approved" ? "Approved for sending" : "Sent back to the AI queue",
+        at: now(),
+      })),
+      ...s.approvalHistory,
+    ],
   });
 
   const uploadRecipients = useCallback((fileName: string) => {
@@ -287,34 +316,57 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     };
   };
 
-  const approveEmail = useCallback((id: string) => {
-    setState((s) => {
-      const email = s.emails.find((e) => e.id === id);
-      if (!email) return s;
-      const next = setEmailStatus(s, [id], "Approved", "Approved");
-      return log(
-        {
+  const applyApproval = (s: State, ids: string[], approve: boolean): State => {
+    const targets = s.emails.filter((e) => ids.includes(e.id) && e.status === "Pending Approval");
+    if (!targets.length) return s;
+    const targetIds = targets.map((e) => e.id);
+    const next = setEmailStatus(
+      s,
+      targetIds,
+      approve ? "Approved" : "Rejected",
+      approve ? "Approved" : "Rejected",
+    );
+    const withCampaigns = approve
+      ? {
           ...next,
-          campaigns: next.campaigns.map((c) =>
-            c.name === email.campaign ? { ...c, approved: c.approved + 1, status: "Approved" } : c,
-          ),
-        },
-        { actor: "Admin", action: "approved an email in", target: email.campaign, kind: "approve" },
-      );
+          campaigns: next.campaigns.map((c) => {
+            const n = targets.filter((e) => e.campaign === c.name).length;
+            return n ? { ...c, approved: c.approved + n, status: "Approved" as const } : c;
+          }),
+        }
+      : next;
+    return log(recordHistory(withCampaigns, targets, approve ? "Approved" : "Rejected"), {
+      actor: "Admin",
+      action: `${approve ? "approved" : "rejected"} ${targets.length} email${targets.length > 1 ? "s" : ""} in`,
+      target: [...new Set(targets.map((e) => e.campaign))].join(", "),
+      kind: approve ? "approve" : "fail",
     });
+  };
+
+  const approveEmail = useCallback((id: string) => {
+    setState((s) => applyApproval(s, [id], true));
   }, []);
 
   const rejectEmail = useCallback((id: string) => {
+    setState((s) => applyApproval(s, [id], false));
+  }, []);
+
+  const approveEmails = useCallback((ids: string[]) => {
+    let count = 0;
     setState((s) => {
-      const email = s.emails.find((e) => e.id === id);
-      if (!email) return s;
-      return log(setEmailStatus(s, [id], "Failed", "Failed"), {
-        actor: "Admin",
-        action: "rejected an email in",
-        target: email.campaign,
-        kind: "fail",
-      });
+      count = s.emails.filter((e) => ids.includes(e.id) && e.status === "Pending Approval").length;
+      return applyApproval(s, ids, true);
     });
+    return count;
+  }, []);
+
+  const rejectEmails = useCallback((ids: string[]) => {
+    let count = 0;
+    setState((s) => {
+      count = s.emails.filter((e) => ids.includes(e.id) && e.status === "Pending Approval").length;
+      return applyApproval(s, ids, false);
+    });
+    return count;
   }, []);
 
   const updateEmail = useCallback((id: string, patch: { subject: string; body: string }) => {
@@ -328,29 +380,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     let count = 0;
     setState((s) => {
       const pending = s.emails.filter((e) => e.status === "Pending Approval");
-      if (!pending.length) return s;
       count = pending.length;
-      const next = setEmailStatus(
-        s,
-        pending.map((e) => e.id),
-        "Approved",
-        "Approved",
-      );
-      return log(
-        {
-          ...next,
-          campaigns: next.campaigns.map((c) => {
-            const n = pending.filter((e) => e.campaign === c.name).length;
-            return n ? { ...c, approved: c.approved + n, status: "Approved" } : c;
-          }),
-        },
-        {
-          actor: "Admin",
-          action: `approved ${pending.length} emails across`,
-          target: "the review queue",
-          kind: "approve",
-        },
-      );
+      return applyApproval(s, pending.map((e) => e.id), true);
     });
     return count;
   }, []);
@@ -359,22 +390,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     let count = 0;
     setState((s) => {
       const pending = s.emails.filter((e) => e.status === "Pending Approval");
-      if (!pending.length) return s;
       count = pending.length;
-      return log(
-        setEmailStatus(
-          s,
-          pending.map((e) => e.id),
-          "Failed",
-          "Failed",
-        ),
-        {
-          actor: "Admin",
-          action: `rejected ${pending.length} emails in`,
-          target: "the review queue",
-          kind: "fail",
-        },
-      );
+      return applyApproval(s, pending.map((e) => e.id), false);
     });
     return count;
   }, []);
@@ -432,6 +449,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       generateEmailForRecipient,
       approveEmail,
       rejectEmail,
+      approveEmails,
+      rejectEmails,
       updateEmail,
       approveAllPending,
       rejectAllPending,
@@ -446,6 +465,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     generateEmailForRecipient,
     approveEmail,
     rejectEmail,
+    approveEmails,
+    rejectEmails,
     updateEmail,
     approveAllPending,
     rejectAllPending,
