@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PendingApprovalRouteImport } from './routes/pending-approval'
 import { Route as RecipientsRouteImport } from './routes/recipients'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as SentEmailsRouteImport } from './routes/sent-emails'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UploadRouteImport } from './routes/upload'
@@ -56,6 +57,11 @@ const PendingApprovalRoute = PendingApprovalRouteImport.update({
 const RecipientsRoute = RecipientsRouteImport.update({
   id: '/recipients',
   path: '/recipients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SentEmailsRoute = SentEmailsRouteImport.update({
@@ -99,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
+  '/review': typeof ReviewRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -114,6 +121,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
+  '/review': typeof ReviewRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -130,6 +138,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
+  '/review': typeof ReviewRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -147,6 +156,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pending-approval'
     | '/recipients'
+    | '/review'
     | '/sent-emails'
     | '/settings'
     | '/upload'
@@ -162,6 +172,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pending-approval'
     | '/recipients'
+    | '/review'
     | '/sent-emails'
     | '/settings'
     | '/upload'
@@ -177,6 +188,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pending-approval'
     | '/recipients'
+    | '/review'
     | '/sent-emails'
     | '/settings'
     | '/upload'
@@ -193,6 +205,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   PendingApprovalRoute: typeof PendingApprovalRoute
   RecipientsRoute: typeof RecipientsRoute
+  ReviewRoute: typeof ReviewRoute
   SentEmailsRoute: typeof SentEmailsRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipientsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sent-emails': {
       id: '/sent-emails'
       path: '/sent-emails'
@@ -305,6 +325,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   PendingApprovalRoute: PendingApprovalRoute,
   RecipientsRoute: RecipientsRoute,
+  ReviewRoute: ReviewRoute,
   SentEmailsRoute: SentEmailsRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,

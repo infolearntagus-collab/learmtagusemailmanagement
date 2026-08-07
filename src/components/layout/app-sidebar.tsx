@@ -20,6 +20,7 @@ const items = [
   { title: "Upload Excel", url: "/upload", icon: UploadCloud },
   { title: "Recipients", url: "/recipients", icon: Users },
   { title: "AI Generated Emails", url: "/ai-emails", icon: Sparkles },
+  { title: "Email Review", url: "/review", icon: ClipboardCheck },
   { title: "Pending Approval", url: "/pending-approval", icon: ClipboardCheck, badge: "236" },
   { title: "Sent Emails", url: "/sent-emails", icon: Send },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },

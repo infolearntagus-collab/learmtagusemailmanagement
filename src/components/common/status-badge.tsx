@@ -11,6 +11,8 @@ const map: Record<string, string> = {
   Sent: "bg-success-soft text-success",
   Delivered: "bg-success-soft text-success",
   Failed: "bg-destructive-soft text-destructive",
+  Rejected: "bg-destructive-soft text-destructive",
+  Pending: "bg-warning-soft text-warning-foreground",
   Bounced: "bg-destructive-soft text-destructive",
 };
 
