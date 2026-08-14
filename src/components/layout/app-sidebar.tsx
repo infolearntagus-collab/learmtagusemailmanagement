@@ -10,6 +10,7 @@ import {
   Settings,
   Mail,
   UploadCloud,
+  Rocket,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
