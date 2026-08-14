@@ -10,6 +10,7 @@ import {
   Settings,
   Mail,
   UploadCloud,
+  Rocket,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ const items = [
   { title: "AI Generated Emails", url: "/ai-emails", icon: Sparkles },
   { title: "Email Review", url: "/review", icon: ClipboardCheck },
   { title: "Pending Approval", url: "/pending-approval", icon: ClipboardCheck, badge: "236" },
+  { title: "Send Queue", url: "/send-queue", icon: Rocket },
   { title: "Sent Emails", url: "/sent-emails", icon: Send },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Settings", url: "/settings", icon: Settings },

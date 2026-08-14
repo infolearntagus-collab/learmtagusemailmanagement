@@ -17,6 +17,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PendingApprovalRouteImport } from './routes/pending-approval'
 import { Route as RecipientsRouteImport } from './routes/recipients'
 import { Route as ReviewRouteImport } from './routes/review'
+import { Route as SendQueueRouteImport } from './routes/send-queue'
 import { Route as SentEmailsRouteImport } from './routes/sent-emails'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as UploadRouteImport } from './routes/upload'
@@ -64,6 +65,11 @@ const ReviewRoute = ReviewRouteImport.update({
   path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SendQueueRoute = SendQueueRouteImport.update({
+  id: '/send-queue',
+  path: '/send-queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SentEmailsRoute = SentEmailsRouteImport.update({
   id: '/sent-emails',
   path: '/sent-emails',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
   '/review': typeof ReviewRoute
+  '/send-queue': typeof SendQueueRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
   '/review': typeof ReviewRoute
+  '/send-queue': typeof SendQueueRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/pending-approval': typeof PendingApprovalRoute
   '/recipients': typeof RecipientsRoute
   '/review': typeof ReviewRoute
+  '/send-queue': typeof SendQueueRoute
   '/sent-emails': typeof SentEmailsRoute
   '/settings': typeof SettingsRoute
   '/upload': typeof UploadRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/pending-approval'
     | '/recipients'
     | '/review'
+    | '/send-queue'
     | '/sent-emails'
     | '/settings'
     | '/upload'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/pending-approval'
     | '/recipients'
     | '/review'
+    | '/send-queue'
     | '/sent-emails'
     | '/settings'
     | '/upload'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/pending-approval'
     | '/recipients'
     | '/review'
+    | '/send-queue'
     | '/sent-emails'
     | '/settings'
     | '/upload'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   PendingApprovalRoute: typeof PendingApprovalRoute
   RecipientsRoute: typeof RecipientsRoute
   ReviewRoute: typeof ReviewRoute
+  SendQueueRoute: typeof SendQueueRoute
   SentEmailsRoute: typeof SentEmailsRoute
   SettingsRoute: typeof SettingsRoute
   UploadRoute: typeof UploadRoute
@@ -272,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/send-queue': {
+      id: '/send-queue'
+      path: '/send-queue'
+      fullPath: '/send-queue'
+      preLoaderRoute: typeof SendQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sent-emails': {
       id: '/sent-emails'
       path: '/sent-emails'
@@ -326,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   PendingApprovalRoute: PendingApprovalRoute,
   RecipientsRoute: RecipientsRoute,
   ReviewRoute: ReviewRoute,
+  SendQueueRoute: SendQueueRoute,
   SentEmailsRoute: SentEmailsRoute,
   SettingsRoute: SettingsRoute,
   UploadRoute: UploadRoute,
@@ -336,3 +357,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
