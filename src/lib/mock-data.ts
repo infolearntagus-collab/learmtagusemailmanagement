@@ -128,3 +128,35 @@ export const approvalHistory: ApprovalEvent[] = [
   { id: "AH-2009", emailId: "EM-5507", recipient: "Grace Whitmore", email: "grace.w@havenhealth.org", campaign: "Trial Expiry Nudges", subject: "Your Haven Health trial ends Friday", action: "Rejected", actor: "Admin", note: "Deadline wording was too aggressive", at: "2026-07-06 11:22" },
   { id: "AH-2008", emailId: "EM-5504", recipient: "Marcus Feld", email: "marcus.feld@quanta.dev", campaign: "Product Launch — Atlas 2.0", subject: "Atlas 2.0 is live — here\u2019s what changed for Quanta", action: "Approved", actor: "Admin", note: "Launch copy approved by marketing", at: "2026-07-28 11:55" },
 ];
+
+export const performanceTrend = [
+  { month: "Mar", sent: 1420, approvalRate: 78, openRate: 41, clickRate: 12, failed: 38 },
+  { month: "Apr", sent: 1780, approvalRate: 81, openRate: 46, clickRate: 14, failed: 31 },
+  { month: "May", sent: 2160, approvalRate: 84, openRate: 52, clickRate: 17, failed: 26 },
+  { month: "Jun", sent: 1990, approvalRate: 83, openRate: 49, clickRate: 15, failed: 34 },
+  { month: "Jul", sent: 2540, approvalRate: 88, openRate: 58, clickRate: 21, failed: 22 },
+  { month: "Aug", sent: 2871, approvalRate: 91, openRate: 61, clickRate: 24, failed: 43 },
+];
+
+export const campaignPerformance = [
+  { name: "Q3 Enterprise", sent: 584, opened: 372, clicked: 148, failed: 9 },
+  { name: "Atlas 2.0", sent: 1216, opened: 802, clicked: 341, failed: 24 },
+  { name: "Webinar EMEA", sent: 460, opened: 291, clicked: 96, failed: 5 },
+  { name: "Partner News", sent: 955, opened: 512, clicked: 173, failed: 17 },
+  { name: "Trial Expiry", sent: 255, opened: 118, clicked: 34, failed: 43 },
+];
+
+export const failureBreakdown = [
+  { reason: "Hard bounce", value: 18 },
+  { reason: "Soft bounce", value: 11 },
+  { reason: "Spam block", value: 8 },
+  { reason: "Invalid address", value: 6 },
+];
+
+export const topCampaigns = [
+  { name: "Product Launch — Atlas 2.0", sent: 1216, openRate: 66, clickRate: 28, approvalRate: 100 },
+  { name: "Partner Newsletter — July", sent: 955, openRate: 54, clickRate: 18, approvalRate: 99 },
+  { name: "Q3 Enterprise Outreach", sent: 584, openRate: 64, clickRate: 25, approvalRate: 71 },
+  { name: "Webinar Invites (EMEA)", sent: 460, openRate: 63, clickRate: 21, approvalRate: 100 },
+  { name: "Trial Expiry Nudges", sent: 255, openRate: 46, clickRate: 13, approvalRate: 96 },
+];
