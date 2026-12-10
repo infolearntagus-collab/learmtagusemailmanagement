@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+Analytics uses deterministic mock datasets for historical charts and summary metrics; keep totals aligned with the displayed reporting period.

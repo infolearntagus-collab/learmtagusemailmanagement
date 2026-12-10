@@ -81,7 +81,7 @@ const kindTone = {
 const pieColors = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
 function Analytics() {
-  const { activity, stats } = useWorkflow();
+  const { activity } = useWorkflow();
 
   return (
     <div>
@@ -90,12 +90,12 @@ function Analytics() {
         description="Performance of your AI generated outreach across every campaign."
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="Emails Sent" value={stats.emailsSent.toLocaleString()} icon={MailCheck} tone="success" delta="17%" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+        <StatCard label="Emails Sent" value="2,871" icon={MailCheck} tone="success" delta="17%" />
         <StatCard label="Approval Rate" value="91%" icon={ThumbsUp} tone="primary" delta="3.4%" />
         <StatCard label="Open Rate" value="61%" icon={MailOpen} tone="info" delta="4.2%" />
         <StatCard label="Click Rate" value="24%" icon={MousePointerClick} tone="primary" delta="2.9%" />
-        <StatCard label="Failed Emails" value={stats.failedEmails} icon={AlertTriangle} tone="destructive" delta="0.3%" deltaDirection="down" />
+        <StatCard label="Failed Emails" value="43" icon={AlertTriangle} tone="destructive" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
@@ -220,9 +220,9 @@ function Analytics() {
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        <Panel title="Top campaigns" description="Ranked by engagement" className="xl:col-span-2" bodyClassName="p-0">
+        <Panel title="Top campaigns" description="Ranked by open rate" className="xl:col-span-2" bodyClassName="p-0">
           <ul className="divide-y divide-border">
-            {topCampaigns.map((c, i) => (
+            {[...topCampaigns].sort((a, b) => b.openRate - a.openRate).map((c, i) => (
               <li key={c.name} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary-soft text-xs font-bold text-primary">
